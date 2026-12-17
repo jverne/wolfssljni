@@ -2062,6 +2062,18 @@ public class WolfSSLSocket extends SSLSocket {
     }
 
     /**
+     * Get endpoint identification algorithm from internal parameters.
+     * Used where the platform SSLParameters can not carry it (Android
+     * API 23 and older).
+     *
+     * @return endpoint identification algorithm, or null
+     */
+    synchronized String getEndpointIdAlgorithmInternal() {
+        return (this.params == null) ? null :
+            this.params.getEndpointIdentificationAlgorithm();
+    }
+
+    /**
      * Gets the SSLParameters for this SSLSocket.
      *
      * @return SSLParameters for this SSLSocket object.

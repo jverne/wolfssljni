@@ -946,7 +946,7 @@ public class WolfSSLEngineHelper {
             }
 
             if (this.ssl.getSide() == WolfSSL.WOLFSSL_SERVER_END &&
-                !this.params.getUseCipherSuitesOrder()) {
+                !this.params.getUseCipherSuitesOrderCompat()) {
                 this.ssl.useClientSuites();
             }
 
@@ -1236,13 +1236,13 @@ public class WolfSSLEngineHelper {
                 this.hostname != null &&
                 this.peerAddr != null &&
                 this.params.getWolfSSLServerNames() == null &&
-                this.params.getServerNames() == null;
+                WolfSSLCompat.getServerNames(this.params) == null;
 
         /* SSLEngine(host, port) should send SNI by default if no explicit
          * server names were configured and SNI extension is enabled. */
         boolean isEngineConnectionWithHost = this.clientMode &&
                 engine != null && this.hostname != null &&
-                this.params.getServerNames() == null;
+                WolfSSLCompat.getServerNames(this.params) == null;
 
         /* Enable SNI if explicitly requested via property, if
          * HttpsURLConnection is detected, or for SSLEngine(host, port). */
@@ -1267,7 +1267,7 @@ public class WolfSSLEngineHelper {
             List<WolfSSLSNIServerName> names =
                 this.params.getWolfSSLServerNames();
             List<SNIServerName> parentNames =
-                this.params.getServerNames();
+                WolfSSLCompat.getServerNames(this.params);
             List<SNIServerName> sniServerNames =
                 (this.session == null) ? null :
                     this.session.getSNIServerNames();
@@ -1481,7 +1481,7 @@ public class WolfSSLEngineHelper {
                     "SSLParameters.setSignatureSchemes() set to an empty " +
                     "array, no signature schemes allowed");
             }
-            sigSchemes = String.join(",", paramSchemes);
+            sigSchemes = WolfSSLCompat.join(",", paramSchemes);
             source = "SSLParameters.setSignatureSchemes()";
         }
         else {
@@ -1592,7 +1592,8 @@ public class WolfSSLEngineHelper {
                 "signature schemes: " + sigList);
         }
 
-        int ret = this.ssl.setSignatureAlgorithms(String.join(":", applied));
+        int ret = this.ssl.setSignatureAlgorithms(
+            WolfSSLCompat.join(":", applied));
         if (ret != WolfSSL.SSL_SUCCESS) {
             /* Unexpected, every token was accepted individually. Possible
              * only if the combined list overflows the native maximum
@@ -2323,7 +2324,8 @@ public class WolfSSLEngineHelper {
      * @return true on success or false if no match was found
      */
     protected synchronized boolean matchSNI(){
-        Collection<SNIMatcher> matchers = this.params.getSNIMatchers();
+        Collection<SNIMatcher> matchers =
+            WolfSSLCompat.getSNIMatchers(this.params);
         if (matchers != null && !matchers.isEmpty()) {
             /* Match a server name to SNI requested by Client */
             List <SNIServerName> serverNames =

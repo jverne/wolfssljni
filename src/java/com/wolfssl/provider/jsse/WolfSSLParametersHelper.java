@@ -225,7 +225,8 @@ public class WolfSSLParametersHelper
 
         try {
             if (setSNIMatchers != null) {
-                ret.setSNIMatchers(in.getSNIMatchers());
+                WolfSSLCompat.setSNIMatchers(ret,
+                    WolfSSLCompat.getSNIMatchers(in));
             }
         } catch (Exception e) {
             /* Not available, just ignore and continue */
@@ -233,7 +234,8 @@ public class WolfSSLParametersHelper
 
         try {
             if (setUseCipherSuitesOrder != null) {
-                ret.setUseCipherSuitesOrder(in.getUseCipherSuitesOrder());
+                WolfSSLCompat.setUseCipherSuitesOrder(ret,
+                    in.getUseCipherSuitesOrderCompat());
             }
         } catch (Exception e) {
             /* Not available, just ignore and continue */
@@ -361,14 +363,19 @@ public class WolfSSLParametersHelper
         */
 
         try {
-            out.setSNIMatchers(in.getSNIMatchers());
+            if (getSNIMatchers != null) {
+                WolfSSLCompat.setSNIMatchers(out,
+                    WolfSSLCompat.getSNIMatchers(in));
+            }
         } catch (Exception e) {
             /* Not available, just ignore and continue */
         }
 
         try {
             if (getUseCipherSuitesOrder != null) {
-                out.setUseCipherSuitesOrder(in.getUseCipherSuitesOrder());
+                out.setUseCipherSuitesOrderCompat(
+                    WolfSSLCompat.getUseCipherSuitesOrder(in,
+                        out.getUseCipherSuitesOrderCompat()));
             }
         } catch (Exception e) {
             /* Not available, just ignore and continue */

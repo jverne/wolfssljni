@@ -79,13 +79,34 @@ public class WolfSSLParameters extends SSLParameters {
     public WolfSSLParameters() {
         super();
         /* wolfJSSE defaults to honoring server cipher order */
-        this.useCipherSuitesOrder = Boolean.TRUE;
-        try {
-            super.setUseCipherSuitesOrder(true);
-        } catch (NoSuchMethodError e) {
-            /* Older runtimes may not have this method,
-             * state kept in local useCipherSuitesOrder field */
-        }
+        this.setUseCipherSuitesOrderCompat(true);
+    }
+
+    /**
+     * Get cipher-suite-order preference.
+     *
+     * Uses the value stored in SSLParameters when the runtime has
+     * SSLParameters.getUseCipherSuitesOrder() (JDK 8, Android API 24).
+     * Otherwise falls back to the local field, since the parent method
+     * does not exist on older runtimes.
+     *
+     * @return true if server cipher suite order should be honored
+     */
+    boolean getUseCipherSuitesOrderCompat() {
+        boolean local = (this.useCipherSuitesOrder == null) ? true :
+            this.useCipherSuitesOrder.booleanValue();
+        return WolfSSLCompat.getUseCipherSuitesOrder(this, local);
+    }
+
+    /**
+     * Set cipher-suite-order preference, in both the local field and, when
+     * the runtime supports it, SSLParameters.
+     *
+     * @param order true if server cipher suite order should be honored
+     */
+    void setUseCipherSuitesOrderCompat(boolean order) {
+        this.useCipherSuitesOrder = Boolean.valueOf(order);
+        WolfSSLCompat.setUseCipherSuitesOrder(this, order);
     }
 
     /**
@@ -103,13 +124,7 @@ public class WolfSSLParameters extends SSLParameters {
         cp.useSessionTickets = this.useSessionTickets;
         cp.endpointIdAlgorithm = this.endpointIdAlgorithm;
         cp.setApplicationProtocols(this.applicationProtocols);
-        try {
-            cp.setUseCipherSuitesOrder(this.getUseCipherSuitesOrder());
-        } catch (NoSuchMethodError e) {
-            /* Fall back to local field copy for older runtimes where parent
-             * final methods are absent */
-            cp.useCipherSuitesOrder = this.useCipherSuitesOrder;
-        }
+        cp.setUseCipherSuitesOrderCompat(this.getUseCipherSuitesOrderCompat());
         cp.maxPacketSize = this.maxPacketSize;
         cp.pskClientCb = this.pskClientCb;
         cp.pskServerCb = this.pskServerCb;
@@ -123,9 +138,14 @@ public class WolfSSLParameters extends SSLParameters {
         /* Copy SNI matchers and server names using parent final methods.
          * Server names set via the standard SSLParameters.setServerNames()
          * are stored in the parent and must be copied separately from
-         * wolfSSLServerNames. */
-        cp.setSNIMatchers(this.getSNIMatchers());
-        cp.setServerNames(this.getServerNames());
+         * wolfSSLServerNames. Not available on runtimes where SSLParameters
+         * has no SNI support (ex: Android API level 23 and older). */
+        if (WolfSSLCompat.sslParametersHasSni()) {
+            WolfSSLCompat.setSNIMatchers(cp,
+                WolfSSLCompat.getSNIMatchers(this));
+            WolfSSLCompat.setServerNames(cp,
+                WolfSSLCompat.getServerNames(this));
+        }
 
         /* SSLParameters.setNamedGroups() (added in JDK 20, JDK-8281236)
          * and SSLParameters.setSignatureSchemes() (added in JDK 19,

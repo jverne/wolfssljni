@@ -129,7 +129,14 @@ public class WolfSSLSession {
      * here so native JNI does not do unaligned memory access and to eliminate
      * cross-thread contention. */
     private static final ThreadLocal<ConcurrentLinkedQueue<ByteBuffer>> directBufferPool =
-        ThreadLocal.withInitial(() -> new ConcurrentLinkedQueue<>());
+        new ThreadLocal<ConcurrentLinkedQueue<ByteBuffer>>() {
+            /* Not ThreadLocal.withInitial(), which was added in Android
+             * API level 26 */
+            @Override
+            protected ConcurrentLinkedQueue<ByteBuffer> initialValue() {
+                return new ConcurrentLinkedQueue<ByteBuffer>();
+            }
+        };
 
     /* Zero-filled byte array used to overwrite pooled direct ByteBuffers
      * before reuse. Read-only after being sized, so it is read concurrently

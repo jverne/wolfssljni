@@ -235,10 +235,10 @@ public class WolfSSLInternalVerifyCb implements WolfSSLVerifyCallback {
                 this.callingSocket.get() : null;
 
             if (eng != null) {
-                session = eng.getHandshakeSession();
+                session = WolfSSLCompat.getHandshakeSession(eng);
             }
             else if (sock != null) {
-                session = sock.getHandshakeSession();
+                session = WolfSSLCompat.getHandshakeSession(sock);
             }
         } catch (UnsupportedOperationException e) {
             WolfSSLDebug.log(getClass(), WolfSSLDebug.INFO,

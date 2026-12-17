@@ -333,7 +333,7 @@ public class WolfSSLUtil {
             }
         }
 
-        return String.join(":", sigAlgList);
+        return WolfSSLCompat.join(":", sigAlgList);
     }
 
     /**

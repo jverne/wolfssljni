@@ -697,10 +697,10 @@ public final class WolfSSLTrustX509 extends X509ExtendedTrustManager {
         /* Get session associated with SSLSocket or SSLEngine */
         try {
             if (socket != null) {
-                session = socket.getHandshakeSession();
+                session = WolfSSLCompat.getHandshakeSession(socket);
             }
             else if (engine != null) {
-                session = engine.getHandshakeSession();
+                session = WolfSSLCompat.getHandshakeSession(engine);
             }
         } catch (UnsupportedOperationException e) {
             e.printStackTrace();
@@ -883,7 +883,8 @@ public final class WolfSSLTrustX509 extends X509ExtendedTrustManager {
                 throw new CertificateException(
                     "SSLParameters in SSLSocket is null");
             }
-            endpointIdAlgo = sslParams.getEndpointIdentificationAlgorithm();
+            endpointIdAlgo = WolfSSLCompat.getEndpointIdentificationAlgorithm(
+                (SSLSocket)socket, sslParams);
 
             /* If endpoint ID algo is null or empty, skips hostname verify */
             if (endpointIdAlgo != null && !endpointIdAlgo.isEmpty()) {
@@ -912,7 +913,8 @@ public final class WolfSSLTrustX509 extends X509ExtendedTrustManager {
                 throw new CertificateException(
                     "SSLParameters in SSLEngine is null");
             }
-            endpointIdAlgo = sslParams.getEndpointIdentificationAlgorithm();
+            endpointIdAlgo = WolfSSLCompat.getEndpointIdentificationAlgorithm(
+                engine, sslParams);
 
             /* If endpoint ID algo is null or empty, skips hostname verify */
             if (endpointIdAlgo != null && !endpointIdAlgo.isEmpty()) {

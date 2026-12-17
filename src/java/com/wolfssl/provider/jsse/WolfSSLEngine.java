@@ -2672,18 +2672,31 @@ public class WolfSSLEngine extends SSLEngine {
             WolfSSLParametersHelper.importParams(params, this.params);
 
             /* Store SNI server names in the session for potential resumption */
-            if (params.getServerNames() != null &&
-                    !params.getServerNames().isEmpty()) {
+            final List<SNIServerName> paramNames =
+                WolfSSLCompat.getServerNames(params);
+            if (paramNames != null && !paramNames.isEmpty()) {
 
                 WolfSSLImplementSSLSession session =
                     (WolfSSLImplementSSLSession)this.getSession();
                 if (session != null) {
-                    session.setSNIServerNames(params.getServerNames());
+                    session.setSNIServerNames(paramNames);
                     WolfSSLDebug.log(getClass(), WolfSSLDebug.INFO,
                         () -> "Captured SNI server names for session caching");
                 }
             }
         }
+    }
+
+    /**
+     * Get endpoint identification algorithm from internal parameters.
+     * Used where the platform SSLParameters can not carry it (Android
+     * API 23 and older).
+     *
+     * @return endpoint identification algorithm, or null
+     */
+    synchronized String getEndpointIdAlgorithmInternal() {
+        return (this.params == null) ? null :
+            this.params.getEndpointIdentificationAlgorithm();
     }
 
     /**
